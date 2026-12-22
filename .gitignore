@@ -1,0 +1,14 @@
+node_modules/
+.DS_Store
+*.log
+
+# Local credentials and runtime state
+.env
+.env.*
+!.env.example
+config.json
+connection.json
+.codex/
+recovery/
+*.tmp
+coverage/

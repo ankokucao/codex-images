@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Images",
+    "description": "Ask for a picture and get one: a generate_image tool for the model, backed by your provider's image model; an Images panel with a gallery of everything it drew; and 191 built-in recipes, your own and the community's, to start from, save and share.",
+    "detail": "README.md"
+  }
+}

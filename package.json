@@ -1,0 +1,73 @@
+{
+  "name": "@kadaliao/dsh-images",
+  "version": "0.13.2",
+  "type": "module",
+  "description": "Ask for a picture and get one: a generate_image tool for the conversation model, backed by your provider's image model; an Images panel with a gallery of everything it drew; and recipes — tested prompt templates, built in, your own, or from the community — to start from, save, and share.",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "lib/*.mjs",
+    "recipes/builtin.json",
+    "recipes/covers/*",
+    "recipes/CREDITS.md",
+    "recipes/licenses/*",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "codex",
+    "README.md",
+    "README.en.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-renderer",
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-primitives",
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-commands"
+      ]
+    }
+  },
+  "peerDependencies": {
+    "@deepseek-ai/dsh-tools": ">=0.1.0-rc.6 <0.4.0"
+  },
+  "scripts": {
+    "codex:mcp": "node codex/mcp-server.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kadaliao/dsh-images.git"
+  },
+  "homepage": "https://github.com/kadaliao/dsh-images#readme",
+  "bugs": "https://github.com/kadaliao/dsh-images/issues",
+  "license": "MIT",
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "dsh-plugin",
+    "image",
+    "image-generation",
+    "gallery",
+    "tool",
+    "gpt-image",
+    "gif",
+    "animation",
+    "recipes",
+    "templates",
+    "prompts"
+  ]
+}

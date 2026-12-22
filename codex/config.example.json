@@ -1,0 +1,12 @@
+{
+  "baseURL": "https://api.openai.com/v1",
+  "model": "gpt-image-1",
+  "apiKeyEnv": "OPENAI_API_KEY",
+  "apiKey": "",
+  "headers": {},
+  "size": "1024x1024",
+  "quality": "auto",
+  "editTransport": "auto",
+  "timeoutMs": 180000,
+  "lang": "en"
+}
