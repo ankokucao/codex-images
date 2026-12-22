@@ -4,12 +4,15 @@
 
 Generate images, edit reference images, create looping GIFs, and manage prompt recipes from a Codex conversation. This MCP server calls your configured OpenAI-compatible image provider, saves images locally, and returns them to the conversation.
 
+**Configure once, draw in new chats.** After configuring the provider and installing the drawing guidance, start a new chat and request an image without entering the API URL or key again.
+
 ## Features
 
 - Generate up to 4 images per request, or edit using up to 16 PNG, JPEG or WebP references.
 - Create looping GIFs from sprite sheets with 4, 6, 9 or 16 frames.
 - Search 191 built-in prompt recipes and save, update or import your own.
 - Reuse generated images by their gallery ID or local file path.
+- Reuse saved provider settings across chats, including the URL, model and authentication.
 - Check the loaded server version, path and configured model without exposing secrets.
 - Keep successful images when some downloads fail and recover downloads without generating again.
 
@@ -93,6 +96,14 @@ node codex/install-skill.mjs
 This installs drawing guidance into `~/.codex/skills/codex-images/` (or under `CODEX_HOME` if set). It saves only the local server path and does not read or copy API credentials. Restart Codex to discover the guidance in new chats.
 
 Provider settings persist on this computer across chats. Tool descriptions instruct Codex to use the configured service directly and check `images_status` before requesting setup. Only an actual missing or invalid configuration requires local attention. Never paste API keys into chat; placeholder credentials in examples do not invalidate saved settings.
+
+To verify the installation:
+
+1. Restart Codex to load the updated MCP server and drawing guidance.
+2. Open a new chat and ask “Draw a kitten.”
+3. Confirm that an image is returned using the saved configuration, without another API URL or key prompt.
+
+This workflow has been manually verified on Windows with Codex. A new computer or deleted local configuration requires setup and installation again.
 
 ## Tools
 
