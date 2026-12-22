@@ -85,7 +85,19 @@ macOS / Linux 的 `args` 示例为 `["/Users/yourname/codex-images/codex/mcp-ser
 node codex/mcp-server.mjs --check
 ```
 
-输出应包含 `configured: true`、实际加载目录和请求模型。当前 Codex MCP 服务版本为 `0.2.0`。
+输出应包含 `configured: true`、实际加载目录和请求模型。当前 Codex MCP 服务版本为 `0.2.1`。
+
+### 4. 让新对话复用已配置的服务
+
+在项目目录执行一次：
+
+```bash
+node codex/install-skill.mjs
+```
+
+它会把绘图指引安装到 `~/.codex/skills/codex-images/`（设置了 `CODEX_HOME` 时使用该目录），让新对话优先使用已配置的 Images MCP 服务。安装过程只保存服务脚本路径，不读取或复制 API 密钥。完成后重启 Codex，让新对话发现指引。
+
+服务地址、模型和密钥是本机持久配置，不需要在每个对话中重复提供。工具说明也明确要求直接调用已配置的服务，只有状态或实际调用报告配置缺失、无效时才提示本机修复；不会要求在聊天中粘贴密钥。示例中的占位地址和密钥不代表本机配置失效。
 
 ## 工具
 
@@ -144,6 +156,7 @@ GIF 通过一次生图请求得到精灵图，再在本地切帧编码，流畅�
 | 问题 | 检查方式 |
 | --- | --- |
 | 工具未出现或仍是旧版本 | 重新连接 MCP，调用 `images_status` 核对版本和加载路径 |
+| 新对话仍要求填写地址或密钥 | 执行 `node codex/install-skill.mjs` 后重启 Codex，检查版本为 `0.2.1` 或更新且 `configured: true` |
 | `configured: false` | 按状态中的配置路径检查 JSON、`baseURL` 和 `model` |
 | 401 / 403 | 检查本机密钥及启动 Codex 的环境变量 |
 | 超时或部分成功 | 保留已有图片，先尝试 `recover_image`，避免自动重复生图 |
@@ -163,4 +176,4 @@ npm test
 
 本项目基于 [kadaliao/dsh-images](https://github.com/kadaliao/dsh-images) 的图片生成、配方与 GIF 实现，面向 Codex 提供 MCP 接入和稳定性改进。仓库保留上游兼容代码；这里描述的使用入口是 `codex/mcp-server.mjs`。
 
-项目许可见 [LICENSE](LICENSE)。内置模板的来源、作者和许可见 [recipes/CREDITS.md](recipes/CREDITS.md) 与 [recipes/licenses/](recipes/licenses/)。更新记录见 [codex/CHANGES-0.2.0.md](codex/CHANGES-0.2.0.md)。
+项目许可见 [LICENSE](LICENSE)。内置模板的来源、作者和许可见 [recipes/CREDITS.md](recipes/CREDITS.md) 与 [recipes/licenses/](recipes/licenses/)。更新记录见 [0.2.1](codex/CHANGES-0.2.1.md) 和 [0.2.0](codex/CHANGES-0.2.0.md)。

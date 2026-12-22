@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtempSync,readFileSync,writeFileSync,existsSync,rmSync} from 'node:fs';
+import {mkdirSync,mkdtempSync,readFileSync,writeFileSync,existsSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {spawn} from 'node:child_process';
@@ -9,6 +9,7 @@ import {readLimited} from '../codex/network.mjs';
 import {validate} from '../codex/validate.mjs';
 import {generateImage,recoverImage,imageStatus} from '../codex/mcp-server.mjs';
 import {sheetPng} from './fixtures.mjs';
+import {installSkill} from '../codex/install-skill.mjs';
 
 const sandbox=mkdtempSync(join(tmpdir(),'dsh-reliability-'));
 process.env.DSH_IMAGES_DIR=sandbox;
@@ -20,7 +21,7 @@ test.after(()=>rmSync(sandbox,{recursive:true,force:true}));
 test('status shows actual loaded version and model, never custom header secrets',()=>{
   writeFileSync(join(sandbox,'config.json'),JSON.stringify({headers:{'x-api-key':'custom-secret'}}));
   const status=imageStatus();
-  assert.equal(status.version,'0.2.0');
+  assert.equal(status.version,'0.2.1');
   assert.equal(status.requestedModel,'requested-model');
   assert.equal(status.configured,true);
   assert.ok(!JSON.stringify(status).includes('custom-secret'));
@@ -86,4 +87,26 @@ test('pre-cancelled generation sends no provider request',async()=>{
   const original=globalThis.fetch;globalThis.fetch=()=>{throw Error('unexpected network');};
   try {const controller=new AbortController();controller.abort();await assert.rejects(generateImage({prompt:'cat'},controller.signal),{name:'AbortError'});}
   finally {globalThis.fetch=original;}
+});
+
+test('skill installation is repeatable and stores only a local server path',()=>{
+  const home=join(sandbox,'skill-home');
+  const result=installSkill(home);
+  assert.equal(result.installed,true);
+  const manifest=JSON.parse(readFileSync(join(result.skillPath,'local-server.json'),'utf8'));
+  assert.deepEqual(Object.keys(manifest).sort(),['managedBy','serverPath']);
+  assert.ok(existsSync(manifest.serverPath));
+  const body=readFileSync(join(result.skillPath,'SKILL.md'),'utf8');
+  assert.match(body,/name: codex-images/);
+  assert.match(body,/Do not request an API URL/);
+  writeFileSync(join(result.skillPath,'keep.txt'),'keep');
+  installSkill(home);
+  assert.equal(readFileSync(join(result.skillPath,'keep.txt'),'utf8'),'keep');
+});
+test('skill installer preserves an existing unmanaged skill',()=>{
+  const home=join(sandbox,'unmanaged-home');
+  const path=join(home,'skills','codex-images');
+  mkdirSync(path,{recursive:true});writeFileSync(join(path,'SKILL.md'),'custom');
+  assert.throws(()=>installSkill(home),/not managed/);
+  assert.equal(readFileSync(join(path,'SKILL.md'),'utf8'),'custom');
 });

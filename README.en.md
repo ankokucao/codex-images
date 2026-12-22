@@ -80,7 +80,19 @@ Reconnect MCP or restart Codex, then ask: **“Check the image plugin status, th
 node codex/mcp-server.mjs --check
 ```
 
-Expect `configured: true`, the loaded directory, and the requested model. The current Codex MCP server version is `0.2.0`.
+Expect `configured: true`, the loaded directory, and the requested model. The current Codex MCP server version is `0.2.1`.
+
+### 4. Reuse configuration in new chats
+
+Run once from the project directory:
+
+```bash
+node codex/install-skill.mjs
+```
+
+This installs drawing guidance into `~/.codex/skills/codex-images/` (or under `CODEX_HOME` if set). It saves only the local server path and does not read or copy API credentials. Restart Codex to discover the guidance in new chats.
+
+Provider settings persist on this computer across chats. Tool descriptions instruct Codex to use the configured service directly and check `images_status` before requesting setup. Only an actual missing or invalid configuration requires local attention. Never paste API keys into chat; placeholder credentials in examples do not invalidate saved settings.
 
 ## Tools
 
@@ -139,6 +151,7 @@ Input and downloaded images are limited to 50 MiB, JSON responses to 280 MiB, an
 | Issue | Check |
 | --- | --- |
 | Missing tools or old version | Reconnect MCP; inspect version and loaded path with `images_status` |
+| New chats ask for credentials again | Run `node codex/install-skill.mjs`, restart Codex, and check for version `0.2.1` or later with `configured: true` |
 | `configured: false` | Check the reported configuration path, JSON, `baseURL` and `model` |
 | 401 / 403 | Check your local key and the environment inherited by Codex |
 | Timeout or partial success | Keep saved images and try `recover_image` before generating again |
@@ -158,4 +171,4 @@ Focused tests use mock providers and temporary directories, without paid generat
 
 Based on image generation, recipe and GIF implementations from [kadaliao/dsh-images](https://github.com/kadaliao/dsh-images), with Codex MCP integration and reliability improvements. Upstream compatibility code remains in the repository; the entry point documented here is `codex/mcp-server.mjs`.
 
-See [LICENSE](LICENSE), [recipe credits](recipes/CREDITS.md), [recipe licenses](recipes/licenses/) and the [Codex MCP changelog](codex/CHANGES-0.2.0.md).
+See [LICENSE](LICENSE), [recipe credits](recipes/CREDITS.md), [recipe licenses](recipes/licenses/) and the Codex MCP changelogs for [0.2.1](codex/CHANGES-0.2.1.md) and [0.2.0](codex/CHANGES-0.2.0.md).

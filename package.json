@@ -21,6 +21,7 @@
     "locale/*.json",
     "icon.svg",
     "codex",
+    "skills",
     "README.md",
     "README.en.md"
   ],
@@ -46,6 +47,7 @@
   },
   "scripts": {
     "codex:mcp": "node codex/mcp-server.mjs",
+    "codex:install-skill": "node codex/install-skill.mjs",
     "test": "node --test test/*.test.mjs"
   },
   "repository": {

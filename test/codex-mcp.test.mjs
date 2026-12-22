@@ -34,9 +34,10 @@ function mockProvider(image = PNG_2x3) {
 }
 
 /** Spawn the MCP server and speak newline-delimited JSON-RPC to it. */
-function mcpClient(env) {
+function mcpClient(env, cwd=process.cwd()) {
   const child = spawn(process.execPath, [join(process.cwd(), 'codex', 'mcp-server.mjs')], {
     env: { ...process.env, ...env },
+    cwd,
     stdio: ['pipe', 'pipe', 'pipe'],
   });
   const pending = new Map();
@@ -277,4 +278,34 @@ test('MCP errors and check output redact API keys and custom headers',async()=>{
     assert.ok(!JSON.stringify(result).includes('test-key'));assert.ok(!JSON.stringify(result).includes('custom-header-secret'));
     assert.match(result.result.content[0].text,/hidden/);
   } finally {await client.close();server.close();rmSync(dir,{recursive:true,force:true});}
+});
+
+test('new chats reuse saved configuration from any working directory without credential arguments',async()=>{
+  const dir=tempDataDir();
+  const {server,port,requests}=await mockProvider();
+  configure(dir,port);
+  const env={DSH_IMAGES_DIR:dir,DSH_IMAGES_CONFIG:'',DSH_IMAGES_API_KEY:'',OPENAI_API_KEY:'',DSH_IMAGES_BASE_URL:'',DSH_IMAGES_MODEL:''};
+  try {
+    for(let chat=0;chat<2;chat++) {
+      const client=mcpClient(env,chat===0?process.cwd():tmpdir());
+      try {
+        const initialized=await client.request('initialize',{protocolVersion:'2024-11-05'});
+        assert.equal(initialized.result.serverInfo.version,'0.2.1');
+        assert.match(initialized.result.instructions,/across new chats and restarts/);
+        assert.match(initialized.result.instructions,/do not ask the user for the API URL/);
+        const listed=await client.request('tools/list',{});
+        const generate=listed.result.tools.find(tool=>tool.name==='generate_image');
+        assert.match(generate.description,/loaded automatically/);
+        assert.equal(generate.inputSchema.properties.apiKey,undefined);
+        const status=JSON.parse((await client.request('tools/call',{name:'images_status',arguments:{}})).result.content[0].text);
+        assert.equal(status.configured,true);
+        assert.equal(status.configurationScope,'persistent-local');
+        assert.match(status.nextAction,/Do not ask/);
+        const result=await client.request('tools/call',{name:'generate_image',arguments:{prompt:'kitten'}});
+        assert.equal(result.result.isError,false,result.result.content[0].text);
+      } finally {await client.close();}
+    }
+    assert.equal(requests.length,2);
+    assert.equal(JSON.parse(requests[1].body).model,'gpt-image-1');
+  } finally {server.close();rmSync(dir,{recursive:true,force:true});}
 });

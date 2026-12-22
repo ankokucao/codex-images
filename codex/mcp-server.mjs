@@ -49,7 +49,15 @@ import { CATEGORIES, encodeRecipe, parseRecipeText, pick, renderPrompt, searchRe
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = dirname(HERE);
 const SERVER_NAME = 'dsh-images';
-const SERVER_VERSION = '0.2.0';
+const SERVER_VERSION = '0.2.1';
+const CONFIGURATION_GUIDANCE =
+  'Image provider settings are already saved locally and loaded automatically on every call, across new chats and restarts. ' +
+  'For image requests, call generate_image with the prompt and image options; do not ask the user for the API URL, model or API key before trying the configured tool. ' +
+  'API URLs and keys are not tool arguments. Placeholder credentials in conversation examples do not mean the saved configuration is missing. ' +
+  'If configuration is uncertain, call images_status first. When configured is true, proceed with the saved provider without asking for setup again. ' +
+  'Only if status or a tool error actually reports missing or invalid settings, explain which local configuration needs attention. ' +
+  'Never ask the user to paste an API key into chat; direct them to the local configuration file or environment variable. ' +
+  'Do not automatically retry paid generation requests.';
 const DEFAULT_TIMEOUT_MS = 180_000;
 const MAX_N = 4;
 /** An image above this is not inlined as MCP image content (the file stays on disk). */
@@ -468,7 +476,7 @@ function redact(value,settings=loadSettings()) {
 export function imageStatus() {
   const settings=loadSettings();let problem;
   try {targetOf(settings);} catch(error) {problem=redact(error.message,settings);}
-  return {version:SERVER_VERSION,pluginPath:HERE,configFile:settings.configFile,dataDir:settings.dataDir,configured:!problem,problem,requestedModel:settings.model,hasApiKey:Boolean(settings.apiKey),timeoutMs:settings.timeoutMs};
+  return {version:SERVER_VERSION,pluginPath:HERE,configFile:settings.configFile,dataDir:settings.dataDir,configured:!problem,problem,requestedModel:settings.model,hasApiKey:Boolean(settings.apiKey),timeoutMs:settings.timeoutMs,configurationScope:'persistent-local',nextAction:problem?'Fix the reported local configuration; never paste API keys into chat.':'Call generate_image with prompt and options; saved provider settings will be used. Do not ask for API URL or key again.'};
 }
 
 /** The model-facing content: a line per image, then the images themselves. */
@@ -611,14 +619,15 @@ async function imageRecipes(args) {
 // --- tools ---------------------------------------------------------------------
 
 const TOOLS = [
-  {name:'images_status',description:'Show the current plugin version, loaded path and configured model without exposing secrets or contacting the provider.',inputSchema:{type:'object',properties:{},additionalProperties:false}},
+  {name:'images_status',description:'Check existing persistent local image provider settings before asking the user about configuration. New chats reuse the same settings. If configured is true, generate directly without asking for API URL or key. Shows version, paths and model without exposing secrets or contacting the provider.',inputSchema:{type:'object',properties:{},additionalProperties:false}},
   {name:'recover_image',description:'Recover original image downloads using recoveryId, without calling generation. GIFs recover as the original sprite sheet. Do not run concurrently for the same ID.',inputSchema:{type:'object',properties:{recoveryId:{type:'string'}},required:['recoveryId'],additionalProperties:false}},
   {
     name: 'generate_image',
     description:
       'Ask for a picture and get one. Use whenever the user wants an image made: illustration, photo, poster, icon, sticker, logo concept, texture, or an animated GIF. ' +
       'Write the prompt yourself from the request (subject, composition, style, lighting, colors, text in the image); a recipe may supply the prompt instead. ' +
-      'Images are saved and returned as image content plus file paths. Input images can guide an edit or a consistent character: pass gallery ids or file paths in `images`.',
+      'Images are saved and returned as image content plus file paths. Input images can guide an edit or a consistent character: pass gallery ids or file paths in `images`. ' +
+      CONFIGURATION_GUIDANCE,
     inputSchema: {
       type: 'object',
       additionalProperties:false,
@@ -715,7 +724,7 @@ async function handle(message) {
       serverInfo: { name: SERVER_NAME, version: SERVER_VERSION },
       instructions:
         'generate_image makes pictures (and GIFs) from a description and saves them; image_recipes finds and manages prompt recipes. ' +
-        'Configuration lives in the images folder (see codex/README.md).',
+        CONFIGURATION_GUIDANCE,
     });
   }
   if (method === 'ping') return reply(id, {});
